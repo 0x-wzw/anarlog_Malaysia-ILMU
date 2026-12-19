@@ -8,9 +8,10 @@ use owhisper_client::{
     AssemblyAIAdapter, AwsTranscribeAdapter, AzureSpeechAdapter, BatchSttAdapter, BatchUploadLimit,
     CartesiaAdapter, CohereAdapter, DeepgramAdapter, ElevenLabsAdapter, FireworksAdapter,
     FishAudioAdapter, GladiaAdapter, GoogleCloudAdapter, GoogleGenerativeAiAdapter, GroqAdapter,
-    MetaAdapter, MistralAdapter, OpenAIAdapter, OpenRouterAdapter, PyannoteAdapter, RevAiAdapter,
-    ScalewayAdapter, SiliconFlowAdapter, SmallestAIAdapter, SonioxAdapter, SpeechmaticsAdapter,
-    TogetherAdapter, WisprFlowAdapter, XaiAdapter, ZaiAdapter, ZoomScribeAdapter,
+    IlmuAdapter, MetaAdapter, MistralAdapter, OpenAIAdapter, OpenRouterAdapter, PyannoteAdapter,
+    RevAiAdapter, ScalewayAdapter, SiliconFlowAdapter, SmallestAIAdapter, SonioxAdapter,
+    SpeechmaticsAdapter, TogetherAdapter, WisprFlowAdapter, XaiAdapter, ZaiAdapter,
+    ZoomScribeAdapter,
 };
 use owhisper_interface::batch::{Alternatives, Channel, Response, Results};
 use tracing::Instrument;
@@ -53,7 +54,7 @@ pub(super) fn uploads_channels_separately(adapter_kind: AdapterKind, channels: u
     channels > 1
         && matches!(
             adapter_kind,
-            AdapterKind::Groq | AdapterKind::Scaleway | AdapterKind::Together
+            AdapterKind::Groq | AdapterKind::Scaleway | AdapterKind::Together | AdapterKind::Ilmu
         )
 }
 
@@ -127,6 +128,7 @@ pub(in crate::batch) async fn run_direct_batch_for_adapter_kind(
         RevAi => RevAiAdapter,
         Speechmatics => SpeechmaticsAdapter,
         Together => TogetherAdapter,
+        Ilmu => IlmuAdapter,
         Xai => XaiAdapter,
         SmallestAI => SmallestAIAdapter,
         WisprFlow => WisprFlowAdapter,
@@ -523,8 +525,10 @@ pub(super) fn merge_segment_responses(
                     );
                 }
             }
-        } else if response.metadata["provider"] == "scaleway"
-            && let Some(source) = response.metadata["timing_source"].as_str()
+        } else if matches!(
+            response.metadata["provider"].as_str(),
+            Some("scaleway" | "ilmu")
+        ) && let Some(source) = response.metadata["timing_source"].as_str()
         {
             timing_segments.push(serde_json::json!({"start": offset, "source": source}));
         }

@@ -7,9 +7,9 @@ use futures_util::{FutureExt, Stream, StreamExt};
 use owhisper_client::{
     AdapterKind, AlebexAdapter, AssemblyAIAdapter, CartesiaAdapter, DashScopeAdapter,
     DashScopeStreamingAdapter, DeepgramAdapter, ElevenLabsAdapter, FinalizeHandle, GladiaAdapter,
-    GoogleGenerativeAiAdapter, GradiumAdapter, InworldAdapter, ListenClient, ListenClientInput,
-    MistralAdapter, ModulateAdapter, NariAdapter, OpenAIAdapter, RealtimeSttAdapter,
-    SmallestAIAdapter, SonioxAdapter, WisprFlowAdapter, XaiAdapter,
+    GoogleGenerativeAiAdapter, GradiumAdapter, IlmuAdapter, InworldAdapter, ListenClient,
+    ListenClientInput, MistralAdapter, ModulateAdapter, NariAdapter, OpenAIAdapter,
+    RealtimeSttAdapter, SmallestAIAdapter, SonioxAdapter, WisprFlowAdapter, XaiAdapter,
 };
 use owhisper_interface::{ListenParams, MixedMessage, stream::StreamResponse};
 use serde::Deserialize;
@@ -112,6 +112,7 @@ async fn dispatch(
         Gladia => GladiaAdapter,
         GoogleGenerativeAi => GoogleGenerativeAiAdapter,
         Gradium => GradiumAdapter,
+        Ilmu => IlmuAdapter,
         Inworld => InworldAdapter,
         Mistral => MistralAdapter,
         Modulate => ModulateAdapter,

@@ -759,6 +759,7 @@ fn stt_base(provider: &str) -> Option<String> {
         "openrouter" => "https://openrouter.ai/api/v1",
         "siliconflow" => "https://api.siliconflow.com/v1",
         "scaleway" => owhisper_client::ScalewayAdapter::API_BASE,
+        "ilmu" => owhisper_client::IlmuAdapter::API_BASE,
         "zai" => "https://api.z.ai/api/paas/v4",
         "wisprflow" => "https://platform-api.wisprflow.ai",
         "azure_speech" | "aws_transcribe" | "cloudflare_workers_ai" | "custom" => return None,

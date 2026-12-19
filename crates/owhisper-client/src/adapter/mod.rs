@@ -24,6 +24,7 @@ pub(crate) mod google_generative_ai;
 mod gradium;
 mod groq;
 pub mod http;
+mod ilmu;
 mod inworld;
 mod language;
 pub(crate) mod meta;
@@ -69,6 +70,7 @@ pub use google_cloud::*;
 pub use google_generative_ai::*;
 pub use gradium::*;
 pub use groq::*;
+pub use ilmu::*;
 pub use inworld::*;
 pub use language::{LanguageQuality, LanguageSupport};
 pub use meta::*;
@@ -494,6 +496,8 @@ pub fn append_provider_param(base_url: &str, provider: &str) -> String {
 const OPENAI_COMPATIBLE_MAX_UPLOAD_BYTES: u64 = 25 * 1024 * 1024;
 const OPENAI_COMPATIBLE_MAX_DURATION: Duration = Duration::from_secs(25 * 60);
 const OPENAI_DIARIZE_MAX_DURATION: Duration = Duration::from_secs(1390);
+const ILMU_MAX_UPLOAD_BYTES: u64 = 24 * 1024 * 1024;
+const ILMU_MAX_DURATION: Duration = Duration::from_secs(5 * 60);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct BatchUploadLimit {
@@ -575,6 +579,8 @@ pub enum AdapterKind {
     Speechmatics,
     #[strum(serialize = "together")]
     Together,
+    #[strum(serialize = "ilmu")]
+    Ilmu,
     #[strum(serialize = "xai")]
     Xai,
     #[strum(serialize = "nari")]
@@ -675,6 +681,10 @@ impl AdapterKind {
             return Self::Scaleway;
         }
 
+        if host_matches(base_url, IlmuAdapter::is_host) {
+            return Self::Ilmu;
+        }
+
         if host_matches(base_url, |host| {
             host == "generativelanguage.googleapis.com"
                 || host.ends_with(".generativelanguage.googleapis.com")
@@ -701,6 +711,7 @@ impl AdapterKind {
                 OPENAI_COMPATIBLE_MAX_UPLOAD_BYTES,
                 OPENAI_COMPATIBLE_MAX_DURATION,
             ),
+            Self::Ilmu => (ILMU_MAX_UPLOAD_BYTES, ILMU_MAX_DURATION),
             Self::GoogleGenerativeAi => (20 * 1024 * 1024, Duration::from_secs(15 * 60)),
             Self::Zai => (OPENAI_COMPATIBLE_MAX_UPLOAD_BYTES, Duration::from_secs(25)),
             Self::SiliconFlow => (50 * 1024 * 1024, Duration::from_secs(50 * 60)),
@@ -759,6 +770,7 @@ impl AdapterKind {
             | Self::Meta
             | Self::Xai
             | Self::Nari
+            | Self::Ilmu
             | Self::SmallestAI
             | Self::WisprFlow
             | Self::GoogleGenerativeAi
@@ -809,6 +821,7 @@ impl AdapterKind {
             | Self::Speechmatics
             | Self::Together => LanguageSupport::NotSupported,
             Self::Xai => XaiAdapter::language_support_live(languages),
+            Self::Ilmu => IlmuAdapter::language_support_live(languages),
             Self::Nari => NariAdapter::language_support_live(languages, model),
             Self::SmallestAI => SmallestAIAdapter::language_support_live(languages, model),
             Self::GoogleGenerativeAi => GoogleGenerativeAiAdapter::language_support_live(languages),
@@ -859,6 +872,7 @@ impl AdapterKind {
             Self::Speechmatics => SpeechmaticsAdapter::language_support_batch(languages),
             Self::Together => TogetherAdapter::language_support_batch(languages),
             Self::Xai => XaiAdapter::language_support_batch(languages),
+            Self::Ilmu => IlmuAdapter::language_support_batch(languages),
             Self::Nari => LanguageSupport::NotSupported,
             Self::SmallestAI => SmallestAIAdapter::language_support_batch(languages, model),
             Self::GoogleGenerativeAi => {

@@ -64,6 +64,7 @@ const TRANSCRIPTION_MODELS: Record<string, readonly string[]> = {
   speechmatics: ["enhanced", "standard"],
   groq: ["whisper-large-v3-turbo", "whisper-large-v3"],
   scaleway: ["whisper-large-v3"],
+  ilmu: ["ilmu-asr-v4.2"],
   mistral: [
     "voxtral-mini-transcribe-3-0",
     "voxtral-small-transcribe-3-0",

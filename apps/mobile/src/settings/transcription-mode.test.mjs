@@ -23,6 +23,7 @@ const LIVE_ONLY_PROVIDERS = new Set([
   "gradium",
   "modulate",
   "alebex",
+  "ilmu",
 ]);
 
 const BATCH_ONLY_PROVIDERS = new Set([

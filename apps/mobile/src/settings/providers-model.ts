@@ -194,6 +194,12 @@ export const TRANSCRIPTION_PROVIDERS = [
     model: "whisper-large-v3",
   },
   {
+    id: "ilmu",
+    name: "ILMU",
+    baseUrl: "https://api.ilmu.ai/v1",
+    model: "ilmu-asr-v4.2",
+  },
+  {
     id: "meta",
     name: "Meta Muse",
     baseUrl: "https://api.meta.ai/v1",

@@ -231,6 +231,12 @@ fn test_adapter_kind_from_url_and_languages() {
             Some("whisper-large-v3"),
             AdapterKind::Scaleway,
         ),
+        (
+            "https://api.ilmu.ai/v1",
+            &[Ms, En],
+            Some("ilmu-asr-v4.2"),
+            AdapterKind::Ilmu,
+        ),
     ];
 
     for (url, langs, model, expected) in cases {
@@ -610,6 +616,17 @@ fn openai_compatible_providers_keep_shared_duration_cap() {
             .expect("openai-compatible providers have a batch upload limit");
         assert_eq!(limit.max_duration, Duration::from_secs(25 * 60));
     }
+}
+
+#[test]
+fn ilmu_batch_uploads_stay_under_its_request_cap_and_live_is_available() {
+    let limit = AdapterKind::Ilmu
+        .batch_upload_limit(None)
+        .expect("ilmu has a batch upload limit");
+    assert!(limit.max_bytes < 25 * 1024 * 1024);
+    assert!(limit.max_duration <= Duration::from_secs(70 * 60));
+    assert!(AdapterKind::Ilmu.has_live_mode());
+    assert_eq!("ilmu".parse::<AdapterKind>().unwrap(), AdapterKind::Ilmu);
 }
 
 #[test]

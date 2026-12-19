@@ -15,6 +15,7 @@ export function supportsLiveTranscription(provider: string, model: string) {
     case "xai":
     case "meta":
     case "wisprflow":
+    case "ilmu":
       return true;
     case "assemblyai":
       return ![
