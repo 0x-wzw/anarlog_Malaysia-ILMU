@@ -207,6 +207,7 @@ pub(super) async fn spawn_rx_task(
         Meta => MetaAdapter,
         Xai => XaiAdapter,
         Nari => NariAdapter,
+        Ilmu => owhisper_client::IlmuAdapter,
         Inworld => InworldAdapter,
         Gradium => GradiumAdapter,
         Modulate => ModulateAdapter,

@@ -28,13 +28,13 @@ pub use adapter::{
     BatchUploadLimit, CallbackResult, CallbackSttAdapter, CartesiaAdapter, CohereAdapter,
     DashScopeAdapter, DashScopeStreamingAdapter, DeepgramAdapter, DeepgramFluxAdapter,
     ElevenLabsAdapter, FireworksAdapter, FishAudioAdapter, GladiaAdapter, GoogleCloudAdapter,
-    GoogleGenerativeAiAdapter, GradiumAdapter, GroqAdapter, InworldAdapter, LanguageQuality,
-    LanguageSupport, MetaAdapter, MistralAdapter, ModulateAdapter, NariAdapter, NvidiaAdapter,
-    OpenAIAdapter, OpenRouterAdapter, PyannoteAdapter, RealtimeSttAdapter, RevAiAdapter,
-    ScalewayAdapter, SiliconFlowAdapter, SmallestAIAdapter, SonioxAdapter, SpeechmaticsAdapter,
-    TogetherAdapter, WhisperCppAdapter, WisprFlowAdapter, XaiAdapter, ZaiAdapter,
-    ZoomScribeAdapter, append_provider_param, documented_language_codes_live, is_anarlog_proxy,
-    is_local_host, normalize_languages,
+    GoogleGenerativeAiAdapter, GradiumAdapter, GroqAdapter, ILMU_ASR_MODEL, IlmuAdapter,
+    InworldAdapter, LanguageQuality, LanguageSupport, MetaAdapter, MistralAdapter, ModulateAdapter,
+    NariAdapter, NvidiaAdapter, OpenAIAdapter, OpenRouterAdapter, PyannoteAdapter,
+    RealtimeSttAdapter, RevAiAdapter, ScalewayAdapter, SiliconFlowAdapter, SmallestAIAdapter,
+    SonioxAdapter, SpeechmaticsAdapter, TogetherAdapter, WhisperCppAdapter, WisprFlowAdapter,
+    XaiAdapter, ZaiAdapter, ZoomScribeAdapter, append_provider_param,
+    documented_language_codes_live, is_anarlog_proxy, is_local_host, normalize_languages,
 };
 pub use adapter::{StreamingBatchEvent, StreamingBatchStream};
 

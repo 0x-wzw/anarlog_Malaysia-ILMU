@@ -23,8 +23,12 @@ pub(crate) struct OpenAICompatibleBatchConfig<'a> {
 const MAX_PROMPT_TERMS: usize = 30;
 const MAX_PROMPT_BYTES: usize = 224;
 
+fn interpolates_segment_words(provider: &str) -> bool {
+    matches!(provider, "scaleway" | "ilmu")
+}
+
 fn prompt_from_terms(model: &str, keywords: &[String]) -> Option<String> {
-    if !model.contains("whisper") {
+    if !model.contains("whisper") && !model.starts_with("ilmu-asr") {
         return None;
     }
     let mut prompt = String::new();
@@ -193,7 +197,7 @@ fn convert_response(provider: &str, payload: CompatibleResponse) -> Response {
         segments
             .iter()
             .flat_map(|segment| {
-                if provider == "scaleway" {
+                if interpolates_segment_words(provider) {
                     let (start, source) = match segment.words.first() {
                         Some(word) => (word.start, "provider_word"),
                         None if segment.text.trim().is_empty() => return Vec::new(),
@@ -208,7 +212,7 @@ fn convert_response(provider: &str, payload: CompatibleResponse) -> Response {
                 }
                 if !segment.words.is_empty() {
                     segment.words.clone()
-                } else if provider == "scaleway" {
+                } else if interpolates_segment_words(provider) {
                     super::MetaAdapter::word_spans(&segment.text, segment.start, segment.end)
                         .into_iter()
                         .map(|(word, start, end)| CompatibleWord {
@@ -233,7 +237,7 @@ fn convert_response(provider: &str, payload: CompatibleResponse) -> Response {
     } else {
         top_level_words
     };
-    if provider == "scaleway" {
+    if interpolates_segment_words(provider) {
         if let Some(seconds) = usage["seconds"].as_f64().filter(|s| *s > 0.) {
             metadata["duration"] = seconds.into();
         }

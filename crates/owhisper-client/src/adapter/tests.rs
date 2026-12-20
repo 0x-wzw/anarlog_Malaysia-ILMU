@@ -231,6 +231,12 @@ fn test_adapter_kind_from_url_and_languages() {
             Some("whisper-large-v3"),
             AdapterKind::Scaleway,
         ),
+        (
+            "https://api.ilmu.ai/v1",
+            &[Ms, En],
+            Some("ilmu-asr-v4.2"),
+            AdapterKind::Ilmu,
+        ),
     ];
 
     for (url, langs, model, expected) in cases {
@@ -610,6 +616,14 @@ fn openai_compatible_providers_keep_shared_duration_cap() {
             .expect("openai-compatible providers have a batch upload limit");
         assert_eq!(limit.max_duration, Duration::from_secs(25 * 60));
     }
+}
+
+#[test]
+fn custom_ilmu_endpoint_tagged_with_provider_routes_live_to_ilmu() {
+    assert_eq!(
+        AdapterKind::from_url_and_languages("https://stt.example.my/v1?provider=ilmu", &[], None),
+        AdapterKind::Ilmu
+    );
 }
 
 #[test]

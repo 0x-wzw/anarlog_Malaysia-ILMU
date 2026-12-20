@@ -4,9 +4,9 @@ use owhisper_client::{
     AdapterKind, AmazonBedrockAdapter, AquaVoiceAdapter, AssemblyAIAdapter, AwsTranscribeAdapter,
     AzureSpeechAdapter, BatchSttAdapter, CartesiaAdapter, CohereAdapter, DeepgramAdapter,
     ElevenLabsAdapter, FishAudioAdapter, GladiaAdapter, GoogleCloudAdapter,
-    GoogleGenerativeAiAdapter, GroqAdapter, MistralAdapter, OpenAIAdapter, OpenRouterAdapter,
-    PyannoteAdapter, RevAiAdapter, ScalewayAdapter, SiliconFlowAdapter, SmallestAIAdapter,
-    SonioxAdapter, SpeechmaticsAdapter, TogetherAdapter, XaiAdapter, ZaiAdapter,
+    GoogleGenerativeAiAdapter, GroqAdapter, IlmuAdapter, MistralAdapter, OpenAIAdapter,
+    OpenRouterAdapter, PyannoteAdapter, RevAiAdapter, ScalewayAdapter, SiliconFlowAdapter,
+    SmallestAIAdapter, SonioxAdapter, SpeechmaticsAdapter, TogetherAdapter, XaiAdapter, ZaiAdapter,
 };
 use owhisper_interface::{ListenParams, batch::Response};
 use reqwest_middleware::ClientWithMiddleware;
@@ -180,6 +180,7 @@ async fn dispatch(
         GoogleCloud => GoogleCloudAdapter,
         GoogleGenerativeAi => GoogleGenerativeAiAdapter,
         Groq => GroqAdapter,
+        Ilmu => IlmuAdapter,
         Mistral => MistralAdapter,
         OpenAI => OpenAIAdapter,
         OpenRouter => OpenRouterAdapter,
@@ -270,6 +271,7 @@ mod tests {
             "google_cloud",
             "google_generative_ai",
             "groq",
+            "ilmu",
             "mistral",
             "openai",
             "openrouter",

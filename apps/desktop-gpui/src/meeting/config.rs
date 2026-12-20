@@ -458,8 +458,10 @@ impl ProviderServices {
             return Err(ServiceError::Unsupported(NVIDIA_ONE_LANGUAGE.into()));
         }
         let mut base_url = connection.base_url;
-        if matches!(connection.provider.as_str(), "nvidia" | "zoom_scribe")
-            && let Ok(mut parsed) = reqwest::Url::parse(&base_url)
+        if matches!(
+            connection.provider.as_str(),
+            "nvidia" | "zoom_scribe" | "ilmu"
+        ) && let Ok(mut parsed) = reqwest::Url::parse(&base_url)
             && !parsed.query_pairs().any(|(key, _)| key == "provider")
         {
             parsed
@@ -759,6 +761,7 @@ fn stt_base(provider: &str) -> Option<String> {
         "openrouter" => "https://openrouter.ai/api/v1",
         "siliconflow" => "https://api.siliconflow.com/v1",
         "scaleway" => owhisper_client::ScalewayAdapter::API_BASE,
+        "ilmu" => owhisper_client::IlmuAdapter::API_BASE,
         "zai" => "https://api.z.ai/api/paas/v4",
         "wisprflow" => "https://platform-api.wisprflow.ai",
         "azure_speech" | "aws_transcribe" | "cloudflare_workers_ai" | "custom" => return None,

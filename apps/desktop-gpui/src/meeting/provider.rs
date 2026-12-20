@@ -1151,6 +1151,7 @@ pub fn default_base(provider: &str) -> Option<String> {
             "fireworks" => "https://api.fireworks.ai/inference/v1",
             "cerebras" => "https://api.cerebras.ai/v1",
             "scaleway" => owhisper_client::ScalewayAdapter::API_BASE,
+            "ilmu" => owhisper_client::IlmuAdapter::API_BASE,
             "mistral" => "https://api.mistral.ai/v1",
             "meta" => "https://api.meta.ai/v1",
             "github_copilot" => "https://api.githubcopilot.com",
