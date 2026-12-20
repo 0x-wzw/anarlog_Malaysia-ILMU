@@ -34,7 +34,7 @@ impl RealtimeSttAdapter for OpenAIAdapter {
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner())
             .input_sample_rate;
-        Self::for_live_sample_rate(input_sample_rate)
+        Self::for_live_sample_rate(input_sample_rate).with_live_provider(self.live_provider)
     }
 
     fn provider_name(&self) -> &'static str {
@@ -194,7 +194,7 @@ impl RealtimeSttAdapter for OpenAIAdapter {
             }
             ServerEvent::InputAudioBufferCommitted { item_id, .. } => {
                 tracing::debug!("openai_audio_buffer_committed");
-                Self::finish_state_update(self.ensure_item(&item_id))
+                self.finish_state_update(self.ensure_item(&item_id))
             }
             ServerEvent::InputAudioBufferCleared { .. } => {
                 tracing::debug!("openai_audio_buffer_cleared");
@@ -209,7 +209,7 @@ impl RealtimeSttAdapter for OpenAIAdapter {
                     anarlog.stt.audio_start_ms = audio_start_ms,
                     "openai_speech_started"
                 );
-                Self::finish_state_update(self.record_item_start(&item_id, audio_start_ms))
+                self.finish_state_update(self.record_item_start(&item_id, audio_start_ms))
             }
             ServerEvent::InputAudioBufferSpeechStopped {
                 item_id,
@@ -220,7 +220,7 @@ impl RealtimeSttAdapter for OpenAIAdapter {
                     anarlog.stt.audio_end_ms = audio_end_ms,
                     "openai_speech_stopped"
                 );
-                Self::finish_state_update(self.record_item_end(&item_id, audio_end_ms))
+                self.finish_state_update(self.record_item_end(&item_id, audio_end_ms))
             }
             ServerEvent::InputAudioBufferTimeoutTriggered {
                 item_id,
@@ -233,7 +233,7 @@ impl RealtimeSttAdapter for OpenAIAdapter {
                     anarlog.stt.audio_end_ms = audio_end_ms,
                     "openai_audio_buffer_timeout_triggered"
                 );
-                Self::finish_state_update(self.record_item_span(
+                self.finish_state_update(self.record_item_span(
                     &item_id,
                     audio_start_ms,
                     audio_end_ms,
@@ -252,7 +252,7 @@ impl RealtimeSttAdapter for OpenAIAdapter {
                 );
                 match self.complete_items(&item_id, &transcript) {
                     Ok(completed) => Self::completed_responses(completed),
-                    Err(reset) => Self::reset_responses(reset),
+                    Err(reset) => self.reset_responses(reset),
                 }
             }
             ServerEvent::ConversationItemInputAudioTranscriptionDelta {
@@ -271,7 +271,7 @@ impl RealtimeSttAdapter for OpenAIAdapter {
                     Ok((transcript, start_ms, end_ms)) => {
                         Self::build_transcript_response(&transcript, false, false, start_ms, end_ms)
                     }
-                    Err(reset) => Self::reset_responses(reset),
+                    Err(reset) => self.reset_responses(reset),
                 }
             }
             ServerEvent::ConversationItemInputAudioTranscriptionFailed {
@@ -280,7 +280,7 @@ impl RealtimeSttAdapter for OpenAIAdapter {
                 let completed = self.discard_item(&item_id);
                 let error_type = error.error_type.as_deref().unwrap_or("unknown_error");
                 let message = error.message.as_deref().unwrap_or("unknown error");
-                crate::log_provider_failure("openai", error_type, None, message);
+                crate::log_provider_failure(self.live_provider, error_type, None, message);
                 completed
                     .into_iter()
                     .flat_map(|(transcript, start_ms, end_ms)| {
@@ -294,11 +294,16 @@ impl RealtimeSttAdapter for OpenAIAdapter {
                 let provider_code = error.code.as_deref().unwrap_or("unknown_code");
                 let message = error.message.as_deref().unwrap_or("unknown error");
                 let error_code = openai_error_status(error_type, error.code.as_deref());
-                crate::log_provider_failure("openai", error_type, Some(provider_code), message);
+                crate::log_provider_failure(
+                    self.live_provider,
+                    error_type,
+                    Some(provider_code),
+                    message,
+                );
                 vec![StreamResponse::ErrorResponse {
                     error_code,
                     error_message: format!("{error_type}: {message}"),
-                    provider: "openai".to_string(),
+                    provider: self.live_provider.to_string(),
                 }]
             }
             ServerEvent::Unknown => {
@@ -554,10 +559,10 @@ impl OpenAIAdapter {
         LiveStateReset { completed, reason }
     }
 
-    fn finish_state_update(result: Result<(), LiveStateReset>) -> Vec<StreamResponse> {
+    fn finish_state_update(&self, result: Result<(), LiveStateReset>) -> Vec<StreamResponse> {
         match result {
             Ok(()) => Vec::new(),
-            Err(reset) => Self::reset_responses(reset),
+            Err(reset) => self.reset_responses(reset),
         }
     }
 
@@ -570,16 +575,20 @@ impl OpenAIAdapter {
             .collect()
     }
 
-    fn reset_responses(reset: LiveStateReset) -> Vec<StreamResponse> {
-        tracing::warn!(reason = reset.reason, "openai_live_state_limit_exceeded");
+    fn reset_responses(&self, reset: LiveStateReset) -> Vec<StreamResponse> {
+        tracing::warn!(
+            provider = self.live_provider,
+            reason = reset.reason,
+            "openai_live_state_limit_exceeded"
+        );
         let mut responses = Self::completed_responses(reset.completed);
         responses.push(StreamResponse::ErrorResponse {
             error_code: None,
             error_message: format!(
-                "OpenAI realtime state limit exceeded: {}; reconnecting to preserve transcript order",
+                "Realtime transcription state limit exceeded: {}; reconnecting to preserve transcript order",
                 reset.reason
             ),
-            provider: "openai".to_string(),
+            provider: self.live_provider.to_string(),
         });
         responses
     }

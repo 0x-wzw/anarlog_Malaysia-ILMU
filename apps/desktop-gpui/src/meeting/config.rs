@@ -458,8 +458,10 @@ impl ProviderServices {
             return Err(ServiceError::Unsupported(NVIDIA_ONE_LANGUAGE.into()));
         }
         let mut base_url = connection.base_url;
-        if matches!(connection.provider.as_str(), "nvidia" | "zoom_scribe")
-            && let Ok(mut parsed) = reqwest::Url::parse(&base_url)
+        if matches!(
+            connection.provider.as_str(),
+            "nvidia" | "zoom_scribe" | "ilmu"
+        ) && let Ok(mut parsed) = reqwest::Url::parse(&base_url)
             && !parsed.query_pairs().any(|(key, _)| key == "provider")
         {
             parsed

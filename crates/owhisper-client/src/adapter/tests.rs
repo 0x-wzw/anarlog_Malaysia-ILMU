@@ -619,14 +619,11 @@ fn openai_compatible_providers_keep_shared_duration_cap() {
 }
 
 #[test]
-fn ilmu_batch_uploads_stay_under_its_request_cap_and_live_is_available() {
-    let limit = AdapterKind::Ilmu
-        .batch_upload_limit(None)
-        .expect("ilmu has a batch upload limit");
-    assert!(limit.max_bytes < 25 * 1024 * 1024);
-    assert!(limit.max_duration <= Duration::from_secs(70 * 60));
-    assert!(AdapterKind::Ilmu.has_live_mode());
-    assert_eq!("ilmu".parse::<AdapterKind>().unwrap(), AdapterKind::Ilmu);
+fn custom_ilmu_endpoint_tagged_with_provider_routes_live_to_ilmu() {
+    assert_eq!(
+        AdapterKind::from_url_and_languages("https://stt.example.my/v1?provider=ilmu", &[], None),
+        AdapterKind::Ilmu
+    );
 }
 
 #[test]

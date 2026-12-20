@@ -15,9 +15,17 @@ pub const ILMU_ASR_MODEL: &str = "ilmu-asr-v4.2";
 
 const SUPPORTED_LANGUAGES: &[&str] = &["en", "ms", "zh"];
 
-#[derive(Clone, Default)]
+#[derive(Clone)]
 pub struct IlmuAdapter {
     live: OpenAIAdapter,
+}
+
+impl Default for IlmuAdapter {
+    fn default() -> Self {
+        Self {
+            live: OpenAIAdapter::default().with_live_provider("ilmu"),
+        }
+    }
 }
 
 impl IlmuAdapter {
@@ -34,7 +42,9 @@ impl IlmuAdapter {
 
     pub fn language_support(languages: &[anlg_language::Language]) -> LanguageSupport {
         LanguageSupport::min(languages.iter().map(|language| {
-            if SUPPORTED_LANGUAGES.contains(&language.iso639().code()) {
+            let code = language.iso639().code();
+            let cantonese = code == "zh" && matches!(language.region(), Some("HK" | "MO"));
+            if SUPPORTED_LANGUAGES.contains(&code) && !cantonese {
                 LanguageSupport::Supported {
                     quality: LanguageQuality::High,
                 }
@@ -64,6 +74,25 @@ impl IlmuAdapter {
             [language] => Some(language.iso639().code().to_string()),
             _ => None,
         }
+    }
+
+    pub(crate) fn untagged_base(api_base: &str) -> String {
+        let Ok(mut url) = url::Url::parse(api_base) else {
+            return api_base.to_string();
+        };
+        if !url.query_pairs().any(|(key, _)| key == "provider") {
+            return api_base.to_string();
+        }
+        let query: Vec<_> = url
+            .query_pairs()
+            .filter(|(key, _)| key != "provider")
+            .map(|(key, value)| (key.into_owned(), value.into_owned()))
+            .collect();
+        url.set_query(None);
+        if !query.is_empty() {
+            url.query_pairs_mut().extend_pairs(query);
+        }
+        url.to_string()
     }
 
     fn single_language_params(params: &ListenParams) -> ListenParams {
@@ -105,9 +134,10 @@ impl BatchSttAdapter for IlmuAdapter {
                 ));
             }
             let params = Self::single_language_params(params);
+            let api_base = Self::untagged_base(api_base);
             transcribe(
                 client,
-                api_base,
+                &api_base,
                 api_key,
                 &params,
                 &path,
@@ -142,6 +172,12 @@ mod tests {
         assert!(IlmuAdapter::language_support(&[language("ms"), language("en")]).is_supported());
         assert!(IlmuAdapter::language_support(&[language("zh")]).is_supported());
         assert!(!IlmuAdapter::language_support(&[language("ms"), language("ja")]).is_supported());
+    }
+
+    #[test]
+    fn cantonese_is_not_offered_as_supported_chinese() {
+        let cantonese = anlg_language::Language::with_region(anlg_language::ISO639::Zh, "HK");
+        assert!(!IlmuAdapter::language_support(&[cantonese]).is_supported());
     }
 
     #[tokio::test]

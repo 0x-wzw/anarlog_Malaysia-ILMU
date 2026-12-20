@@ -10,9 +10,19 @@ use crate::providers::Provider;
 
 use super::{LanguageQuality, LanguageSupport};
 
-#[derive(Clone, Default)]
+#[derive(Clone)]
 pub struct OpenAIAdapter {
     live_state: Arc<Mutex<OpenAILiveState>>,
+    live_provider: &'static str,
+}
+
+impl Default for OpenAIAdapter {
+    fn default() -> Self {
+        Self {
+            live_state: Arc::default(),
+            live_provider: "openai",
+        }
+    }
 }
 
 #[derive(Default)]
@@ -38,7 +48,13 @@ impl OpenAIAdapter {
                 input_sample_rate,
                 ..Default::default()
             })),
+            live_provider: "openai",
         }
+    }
+
+    pub(crate) fn with_live_provider(mut self, provider: &'static str) -> Self {
+        self.live_provider = provider;
+        self
     }
 
     pub fn language_support_live(_languages: &[anlg_language::Language]) -> LanguageSupport {

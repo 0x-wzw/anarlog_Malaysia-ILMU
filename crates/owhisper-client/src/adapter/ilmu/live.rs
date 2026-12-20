@@ -25,7 +25,7 @@ impl IlmuAdapter {
                 crate::adapter::append_path_if_missing(&mut url, "realtime");
                 for (key, value) in crate::adapter::extract_query_params(&parsed)
                     .into_iter()
-                    .filter(|(key, _)| key != "model")
+                    .filter(|(key, _)| key != "model" && key != "provider")
                 {
                     url.query_pairs_mut().append_pair(&key, &value);
                 }
@@ -182,6 +182,10 @@ mod tests {
                 "http://localhost:9000/v1",
                 "ws://localhost:9000/v1/realtime?model=ilmu-asr-v4.2",
             ),
+            (
+                "https://stt.example.my/v1?provider=ilmu",
+                "wss://stt.example.my/v1/realtime?model=ilmu-asr-v4.2",
+            ),
         ] {
             let url = IlmuAdapter::default().build_ws_url(base, &ListenParams::default(), 1);
             assert_eq!(url.as_str(), expected, "base: {base}");
@@ -243,5 +247,16 @@ mod tests {
             })
             .collect::<String>();
         assert_eq!(text, "Boleh check bil saya?");
+    }
+
+    #[test]
+    fn realtime_errors_are_attributed_to_ilmu() {
+        let responses = IlmuAdapter::default().fork_session().parse_response(
+            r#"{"type":"error","event_id":"e1","error":{"type":"invalid_request_error","code":"invalid_api_key","message":"Invalid API key"}}"#,
+        );
+        assert!(matches!(
+            responses.as_slice(),
+            [StreamResponse::ErrorResponse { provider, .. }] if provider == "ilmu"
+        ));
     }
 }

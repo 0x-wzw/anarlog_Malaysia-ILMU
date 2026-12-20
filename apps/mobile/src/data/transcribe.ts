@@ -419,7 +419,9 @@ function mapBatchResponse(
     };
   };
   const channels = response?.results?.channels ?? [];
-  const timing = provider === "scaleway" ? response?.metadata : undefined;
+  const timing = ["scaleway", "ilmu"].includes(provider)
+    ? response?.metadata
+    : undefined;
 
   const words: WordRecord[] = [];
   const hints: HintRecord[] = [];

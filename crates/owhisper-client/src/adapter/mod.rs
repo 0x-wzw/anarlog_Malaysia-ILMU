@@ -615,6 +615,7 @@ impl AdapterKind {
                             | Self::Nvidia
                             | Self::AmazonBedrock
                             | Self::ZoomScribe
+                            | Self::Ilmu
                     )
                 })
         {
